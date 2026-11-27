@@ -248,7 +248,6 @@ function ManageTagsDialog({
 }
 
 export function LedgerToolbar({
-  periodId,
   toolbarSearch,
   onToolbarSearchChange,
   types,

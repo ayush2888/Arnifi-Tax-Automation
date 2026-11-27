@@ -343,9 +343,9 @@ function StatementDetail({ statement, onChanged }: { statement: Statement; onCha
   const proposal = statement.proposedMapping;
   const headers = proposal?.headers || [];
   const proposalKey = JSON.stringify(proposal ?? null);
-  const pages = statement.pages || [];
-  const lines = statement.lines || [];
-  const rawRows = statement.rawExtracted || [];
+  const pages = useMemo(() => statement.pages || [], [statement.pages]);
+  const lines = useMemo(() => statement.lines || [], [statement.lines]);
+  const rawRows = useMemo(() => statement.rawExtracted || [], [statement.rawExtracted]);
   const [assigned, setAssigned] = useState<Record<string, string>>({});
   const [dateFormat, setDateFormat] = useState("%Y-%m-%d");
   const [decimalSeparator, setDecimalSeparator] = useState(".");
@@ -367,16 +367,14 @@ function StatementDetail({ statement, onChanged }: { statement: Statement; onCha
 
   useEffect(() => {
     const first =
-      (statement.lines || []).find((line) => line.sourcePage != null)?.sourcePage ??
-      (statement.rawExtracted || []).find((row) => row.sourcePage != null)?.sourcePage ??
-      (statement.pages || [])[0]?.pageNo ??
+      lines.find((line) => line.sourcePage != null)?.sourcePage ??
+      rawRows.find((row) => row.sourcePage != null)?.sourcePage ??
+      pages[0]?.pageNo ??
       null;
     setActivePage(first);
     setSelectedKey(null);
-    setLeftMode((statement.pages || []).length ? "pages" : "pdf");
-    // Reset compare selection when opening a different statement.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [statement.id]);
+    setLeftMode(pages.length ? "pages" : "pdf");
+  }, [statement.id, pages, lines, rawRows]);
 
   const pageImage = useMemo(
     () => pages.find((page) => page.pageNo === activePage) || pages[0] || null,

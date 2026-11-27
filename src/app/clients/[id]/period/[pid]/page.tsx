@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 
@@ -41,7 +41,7 @@ export default function PeriodWorkspacePage() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
-  function load() {
+  const load = useCallback(() => {
     const pid = params.pid;
     Promise.all([
       fetch(`/api/pipeline/${pid}`).then((r) => r.json()),
@@ -58,11 +58,11 @@ export default function PeriodWorkspacePage() {
         setFinancials(fin && !fin.error ? fin : null);
       })
       .catch(() => setError("Could not load period workspace."));
-  }
+  }, [params.pid]);
 
   useEffect(() => {
     load();
-  }, [params.id, params.pid]);
+  }, [load]);
 
   async function recompute() {
     await fetch(`/api/pipeline/${params.pid}/recompute`, { method: "POST" });

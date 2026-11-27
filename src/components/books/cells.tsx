@@ -13,11 +13,9 @@ export function CellDate({ value }: { value: string }) {
 export function CellEntryId({
   entryNo,
   reference,
-  id: _id,
 }: {
   entryNo?: string | null;
   reference?: string | null;
-  id: string;
 }) {
   const label = entryNo || reference || "—";
   return (
